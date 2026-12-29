@@ -15,21 +15,24 @@
 <meta property="og:image" content="https://ngstudio.cc/ange-gardien/assets/marca/partilha.jpg">
 <link rel="icon" href="assets/marca/icone.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fontes/titulo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=25">
+<link rel="stylesheet" href="estilo.css?v=28">
+<script src="idiomas.js?v=1"></script>
 <script src="pecas.js?v=2" defer></script>
-<script src="app.js?v=14" type="module"></script>
-<link rel="modulepreload" href="pagamento.js?v=2">
+<script src="app.js?v=16" type="module"></script>
+<link rel="modulepreload" href="pagamento.js?v=3">
 <!-- cookies:inicio --><link rel="stylesheet" href="cookies.css?v=2"><style>:root{--ck-fundo:#F4F1F0;--ck-texto:#17131B;--ck-suave:#544D5A;--ck-acento:#560E1F;--ck-acento-texto:#fff;--ck-linha:rgb(23 19 27 / .16);--ck-raio:28px;--ck-titulo:Titulo, "Times New Roman", serif;--ck-fonte:Texto, "Segoe UI", system-ui, sans-serif}</style><script src="cookies-config.js?v=2" defer></script><script src="cookies.js?v=2" defer></script><!-- cookies:fim -->
 <!-- rolagem:inicio --><script src="rolagem.js?v=1" defer></script><!-- rolagem:fim -->
 </head>
 <body>
-<script src="abertura.js?v=2"></script>
+<script src="abertura.js?v=3"></script>
 <svg width="0" height="0" class="so-leitor" aria-hidden="true">
  <symbol id="i-saco" viewBox="0 0 24 24"><path d="M5 8h14l1 12H4L5 8Zm4 0V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol>
  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
  <symbol id="i-lupa" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Zm4.7 11.2L20 20M10.5 8v5M8 10.500h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+ <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-estrela" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2.2 3 6.4 7 .9-5.1 4.8 1.3 6.9-6.200-3.400-6.200 3.400 1.300-6.900L2 9.500l7-.9z"/></symbol>
  <symbol id="i-esq" viewBox="0 0 24 24"><path d="M9 7 5 11l4 4M5 11h9a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-dir" viewBox="0 0 24 24"><path d="m15 7 4 4-4 4M19 11h-9a5 5 0 0 0 0 10h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-anjo" viewBox="0 0 32 32" fill="currentColor"><circle cx="16" cy="8" r="3.400"/><path d="M14.200 12.500C9 7 4 7.500 1.500 8.500c.6 5.500 5 9 10.500 9.300L9.500 27h13L20 17.800c5.500-.3 9.900-3.800 10.500-9.300-2.500-1-7.500-1.500-12.700 4Z"/></symbol>
@@ -38,10 +41,10 @@
 <p class="selo-conceito">Proposta de site criada pela NG STUDIO. Não é a loja oficial e nada é vendido aqui.</p>
 
 <header class="barra">
- <a class="marca" href="#topo" aria-label="Ange Gardien, início"><img src="assets/marca/logo.webp" width="761" height="199" alt="Ange Gardien"></a>
- <nav class="barra-nav" aria-label="Principal"><a href="#loja">Peças</a><a href="#montar">Monte o seu</a><a href="#historia">História</a><a href="#encomenda">Encomendas</a></nav>
- <button class="saco-btn" type="button" data-saco><svg aria-hidden="true"><use href="#i-saco"/></svg><span class="saco-txt">Carrinho</span> <b class="saco-n">0</b></button>
+ <a class="marca" href="#topo" aria-label="Ange Gardien, início"><i></i></a>
+ <div class="topo-dir"><button class="saco-btn" type="button" data-saco><svg aria-hidden="true"><use href="#i-saco"/></svg><span class="saco-txt">Carrinho</span> <b class="saco-n">0</b></button><button class="saco-btn" type="button" id="idioma" popovertarget="idiomas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17Zm0 0c2.400 2.300 3.500 5.100 3.500 8.500s-1.100 6.200-3.500 8.500c-2.400-2.300-3.500-5.100-3.500-8.500s1.100-6.200 3.500-8.500ZM3.800 12h16.400" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><b translate="no">PT</b></button></div>
 </header>
+<div class="idiomas" id="idiomas" popover translate="no"><button type="button" data-idioma="br" lang="pt-BR">Português (Brasil)</button><button type="button" data-idioma="pt" lang="pt-PT">Português (Portugal)</button><button type="button" data-idioma="en" lang="en">English</button><button type="button" data-idioma="es" lang="es">Español</button><button type="button" data-idioma="fr" lang="fr">Français</button></div>
 
 <main>
 <section class="palco" id="topo" aria-label="Como nasce um fio">
@@ -182,16 +185,18 @@
  </ul>
  <ul class="nomes"><li>Nuno Mendes <span>futebol</span></li><li>Neemias Queta <span>NBA</span></li><li>Julinho KSD <span>música</span></li><li>Gonçalo Inácio <span>futebol</span></li><li>MC Cabelinho <span>música</span></li><li>Chefin <span>música</span></li></ul>
  <p class="miudo">Nomes e vídeos divulgados pela marca no seu site oficial.</p>
- <h2 class="t-msg">Quem já recebeu</h2>
- <ul class="msgs">
-  <li class="msg-foto"><img src="assets/clientes/1.webp" width="512" height="640" loading="lazy" decoding="async" alt="Foto enviada por uma cliente: pulseira na mão, com a embalagem da marca"></li>
-  <li><p>Já chegou!! Obrigada. Muito sucesso!</p></li>
-  <li><p>Yo! Mais uma vez chegou tudo perfeito, obrigadão. O colar é top</p></li>
-  <li><p>BOA QUALIDADE E FICOU ME BEMMM. VOU COMPRAR MAIS</p></li>
-  <li><p>10/10, qualidade brutas e muito lindo mm!</p></li>
-  <li lang="en"><p>I got the stuffs and they are super fantastic. The bracelet is super cool too</p></li>
-  <li class="msg-foto"><img src="assets/clientes/2.webp?v=2" width="400" height="500" loading="lazy" decoding="async" alt="Foto enviada por um cliente: dois colares de pedras e pérolas"></li>
-  <li><p>Obrigado. Chegou hoje tudo. Muita qualidade</p></li>
+</section>
+
+<section class="avaliacoes" aria-labelledby="t-aval">
+ <div class="aval-topo"><h2 class="t-msg" id="t-aval">Quem já recebeu</h2><div class="aval-setas"><button type="button" data-aval="-1" aria-label="Avaliações anteriores"><svg aria-hidden="true"><use href="#i-seta"/></svg></button><button type="button" data-aval="1" aria-label="Avaliações seguintes"><svg aria-hidden="true"><use href="#i-seta"/></svg></button></div></div>
+ <ul class="aval-faixa" id="aval-faixa" tabindex="0" aria-label="Mensagens de clientes">
+  <li><img src="assets/avaliacoes/1.webp" width="640" height="800" loading="lazy" decoding="async" alt="Mensagem de cliente: Já chegou!! Obrigada. Muito sucesso! Com a foto de uma pulseira na mão e a embalagem da marca"><span class="estrelas" role="img" aria-label="5 estrelas"><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg></span></li>
+  <li><img src="assets/avaliacoes/2.webp" width="640" height="800" loading="lazy" decoding="async" alt="Mensagem de cliente: Yo! Mais uma vez chegou tudo perfeito, obrigadão. O colar é top"><span class="estrelas" role="img" aria-label="5 estrelas"><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg></span></li>
+  <li><img src="assets/avaliacoes/3.webp" width="640" height="800" loading="lazy" decoding="async" alt="Mensagem de cliente: Super fast. Boa qualidade e ficou me bem. Vou comprar mais"><span class="estrelas" role="img" aria-label="5 estrelas"><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg></span></li>
+  <li><img src="assets/avaliacoes/4.webp" width="640" height="800" loading="lazy" decoding="async" alt="Mensagem de cliente: Boas! Desculpa não ter dito nada mais cedo, mas 10/10, qualidade brutas e muito lindo mm! Eu daqui a pouco já ponho um story com feedback"><span class="estrelas" role="img" aria-label="5 estrelas"><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg></span></li>
+  <li><img src="assets/avaliacoes/5.webp" width="640" height="800" loading="lazy" decoding="async" alt="Mensagem de cliente: I got the stuffs and they are super fantastic. The bracelet is super cool too. Thanks for the gift"><span class="estrelas" role="img" aria-label="5 estrelas"><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg></span></li>
+  <li><img src="assets/avaliacoes/6.webp" width="640" height="800" loading="lazy" decoding="async" alt="Mensagem de cliente: Só shine só shine. Mais uma vez mega propz pelo vosso crescimento e qualidade. Continuem"><span class="estrelas" role="img" aria-label="5 estrelas"><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg></span></li>
+  <li><img src="assets/avaliacoes/7.webp" width="640" height="800" loading="lazy" decoding="async" alt="Mensagem de cliente: Obrigado. Chegou hoje tudo. Muita qualidade. Com a foto de dois colares de pedras e pérolas"><span class="estrelas" role="img" aria-label="5 estrelas"><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg><svg aria-hidden="true"><use href="#i-estrela"/></svg></span></li>
  </ul>
  <p class="miudo">Mensagens de clientes publicadas pela marca no seu site oficial.</p>
 </section>
@@ -216,9 +221,10 @@
 </main>
 
 <footer class="rodape">
- <img src="assets/marca/logo.webp" width="761" height="199" loading="lazy" alt="Ange Gardien">
- <p>Este site é uma proposta não oficial da <a href="https://ngstudio.cc" target="_blank" rel="noopener">NG STUDIO</a> para a Ange Gardien. O nome, o logótipo e as fotografias pertencem à marca. As compras são feitas só na <a href="https://www.angegardienjewelry.com/pt" target="_blank" rel="noopener">loja oficial</a>.</p>
- <nav aria-label="Rodapé"><a href="https://www.instagram.com/angegardien.jewelry/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@ange.gardien.jewe" target="_blank" rel="noopener">TikTok</a><a href="privacidade.html">Privacidade e cookies</a></nav>
+ <div class="rodape-marca"><img src="assets/marca/logo.webp" width="761" height="199" loading="lazy" alt="Ange Gardien"><div><a href="https://www.instagram.com/angegardien.jewelry/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@ange.gardien.jewe" target="_blank" rel="noopener">TikTok</a></div></div>
+ <nav aria-labelledby="r-ajuda"><p id="r-ajuda">Ajuda</p><a href="politicas.html#envio">Envio</a><a href="politicas.html#devolucoes">Devoluções</a><a href="politicas.html#contacto">Contacto</a></nav>
+ <nav aria-labelledby="r-legal"><p id="r-legal">Termos e políticas</p><a href="politicas.html#termos">Termos de serviço</a><a href="politicas.html#privacidade">Política de privacidade</a><a href="politicas.html#cookies">Cookies da loja</a><a href="privacidade.html">Privacidade deste site</a></nav>
+ <p class="rodape-nota">Este site é uma proposta não oficial da <a href="https://ngstudio.cc" target="_blank" rel="noopener">NG STUDIO</a> para a Ange Gardien. O nome, o logótipo e as fotografias pertencem à marca. As compras são feitas só na <a href="https://www.angegardienjewelry.com/pt" target="_blank" rel="noopener">loja oficial</a>.</p>
 </footer>
 
 <dialog class="ficha" id="ficha" aria-labelledby="ficha-nome">

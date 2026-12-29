@@ -1,9 +1,9 @@
-import { criarPagamento } from "./pagamento.js?v=2";
+import { criarPagamento } from "./pagamento.js?v=3";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const PECAS = Object.fromEntries(window.PECAS.map((p) => [p.id, p]));
-const TIPO = { colares: "Colar", aneis: "Anel", pulseiras: "Pulseira", correntes: "Corrente" };
+const PECAS = Object.fromEntries(window.PECAS.map((p) => [p.id, { ...p, desc: t(p.desc), det: t(p.det), medida: t(p.medida) }]));
+const TIPO = { colares: t("Colar"), aneis: t("Anel"), pulseiras: t("Pulseira"), correntes: t("Corrente") };
 const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches, celular = () => innerWidth < 761 || innerHeight > innerWidth, deitado = () => innerHeight <= 500 && innerWidth > innerHeight;
-const euro = (v) => `${v.toLocaleString("pt-PT")} €`;
+const euro = (v) => `${v.toLocaleString(t.local)} €`;
 
 /* ── palco ── */
 const palco = $(".palco"), fixo = $(".palco-fixo");
@@ -91,24 +91,35 @@ const videos = $$(".videos img").map((capa) => {
   v.addEventListener("playing", marcar); tela.addEventListener("click", () => videosBtn.click());
   return { li, v };
 });
-const pintarVideos = () => { videosBtn.textContent = tocar ? "Pausar vídeos" : "Reproduzir vídeos"; videos.forEach(({ li, v }) => { const toca = tocar && aVista.has(li); li.classList.toggle("toca", toca); toca ? v.play().catch(() => {}) : v.pause(); }); };
+const pintarVideos = () => { videosBtn.textContent = t(tocar ? "Pausar vídeos" : "Reproduzir vídeos"); videos.forEach(({ li, v }) => { const toca = tocar && aVista.has(li); li.classList.toggle("toca", toca); toca ? v.play().catch(() => {}) : v.pause(); }); };
 const olhoVideos = new IntersectionObserver((es) => { es.forEach((e) => aVista[e.isIntersecting ? "add" : "delete"](e.target)); pintarVideos(); }, { threshold: 0.25 }); videos.forEach(({ li }) => olhoVideos.observe(li));
 videosBtn.addEventListener("click", () => { tocar = !tocar; pintarVideos(); });
 pintarVideos();
+
+/* ── avaliações: desliza-se com o dedo, pelas setas, ou avança sozinha enquanto ninguém mexe ── */
+const faixa = $("#aval-faixa"); let avalVista = false, avalPausa = 0;
+const andar = (d) => {
+  const passo = faixa.children[1].offsetLeft - faixa.children[0].offsetLeft, fim = faixa.scrollWidth - faixa.clientWidth - 4, x = faixa.scrollLeft;
+  faixa.scrollTo({ left: d > 0 && x >= fim ? 0 : d < 0 && x <= 4 ? fim + 4 : x + d * passo, behavior: reduzido ? "auto" : "smooth" });
+};
+$$("[data-aval]").forEach((b) => b.addEventListener("click", () => { avalPausa = performance.now() + 12000; andar(+b.dataset.aval); }));
+for (const ev of ["pointerdown", "pointermove", "wheel", "keydown"]) $(".avaliacoes").addEventListener(ev, () => (avalPausa = performance.now() + 8000), { passive: true });
+new IntersectionObserver((es) => (avalVista = es[0].isIntersecting), { threshold: 0.4 }).observe(faixa);
+setInterval(() => { if (tocar && avalVista && !document.hidden && performance.now() > avalPausa && !faixa.matches(":focus-visible") && !$("dialog[open]")) andar(1); }, 3600);
 
 /* ── ficha com lente: só amplia depois do clique; o rato move, outro clique desliga ── */
 const ficha = $("#ficha"), lupa = $("#lupa"), img = $("#ficha-img"), lente = $(".lente"), amp = $("#ampliacao"), ZOOM = 2.6;
 let atual, pos = [0.5, 0.5];
 const foto = (i) => {
-  const u = `assets/zoom/${atual.id}-${i}.webp`; img.src = u; img.alt = `${atual.desc} Foto ${i + 1} de ${atual.fotos}.`; amp.style.backgroundImage = `url(${u})`;
+  const u = `assets/zoom/${atual.id}-${i}.webp`; img.src = u; img.alt = `${atual.desc} ${t("Foto {n} de {total}.", { n: i + 1, total: atual.fotos })}`; amp.style.backgroundImage = `url(${u})`;
   $$("#minis button").forEach((b, j) => b.setAttribute("aria-pressed", j === i)); perto(false);
 };
 const abrirFicha = (id) => {
   atual = PECAS[id]; $("#ficha-nome").textContent = atual.nome; $("#ficha-desc").textContent = atual.det; $("#ficha-medida").textContent = atual.medida; $("#ficha-medida").hidden = !atual.medida;
-  $("#ficha-preco").textContent = atual.disp ? euro(atual.preco) : `Esgotado (${euro(atual.preco)})`; $("#compra").hidden = !atual.disp; $("#qtd").value = 1;
+  $("#ficha-preco").textContent = atual.disp ? euro(atual.preco) : `${t("Esgotado")} (${euro(atual.preco)})`; $("#compra").hidden = !atual.disp; $("#qtd").value = 1;
  
-  $("#minis").innerHTML = Array.from({ length: atual.fotos }, (_, i) => `<button type="button" aria-label="Foto ${i + 1}"><img src="assets/pecas/${id}-${i}.webp" width="62" height="78" alt=""></button>`).join(""); $("#minis").hidden = atual.fotos < 2;
-  $(".lupa-dica span").textContent = matchMedia("(hover: hover)").matches ? "Clique para ampliar" : "Toque para ampliar";
+  $("#minis").innerHTML = Array.from({ length: atual.fotos }, (_, i) => `<button type="button" aria-label="${t("Foto {n}", { n: i + 1 })}"><img src="assets/pecas/${id}-${i}.webp" width="62" height="78" alt=""></button>`).join(""); $("#minis").hidden = atual.fotos < 2;
+  $(".lupa-dica span").textContent = matchMedia("(hover: hover)").matches ? t("Clique para ampliar") : t("Toque para ampliar");
   foto(0); ficha.showModal(); ficha.scrollTop = 0;
 };
 const lado = () => getComputedStyle(amp).display !== "none";
@@ -151,11 +162,11 @@ let tAviso; const avisar = (t) => { const a = $("#aviso"); a.textContent = t; a.
 const pintarSaco = () => {
   try { sessionStorage.setItem("ag-carrinho", JSON.stringify(itens)); } catch {}
   const lista = Object.entries(itens); $(".saco-n").textContent = lista.reduce((s, [, q]) => s + q, 0); $(".saco-fim").hidden = !lista.length;
-  $("#saco-lista").innerHTML = lista.map(([id, q]) => { const x = PECAS[id]; return `<li><img src="assets/pecas/${id}-0.webp" width="76" height="95" alt=""><h3 translate="no">${x.nome}</h3><p>${TIPO[x.tipo]}, ${euro(x.preco * q)}</p><div class="qtd"><button type="button" data-tirar="${id}" aria-label="Tirar um ${x.nome}"><svg aria-hidden="true"><use href="#i-menos"/></svg></button><output>${q}</output><button type="button" data-somar="${id}" aria-label="Mais um ${x.nome}"${q >= MAX ? " disabled" : ""}><svg aria-hidden="true"><use href="#i-mais"/></svg></button></div></li>`; }).join("") || `<li class="vazio">Ainda não escolheu nenhuma peça. Feche e veja as que estão disponíveis.</li>`;
+  $("#saco-lista").innerHTML = lista.map(([id, q]) => { const x = PECAS[id]; return `<li><img src="assets/pecas/${id}-0.webp" width="76" height="95" alt=""><h3 translate="no">${x.nome}</h3><p>${TIPO[x.tipo]}, ${euro(x.preco * q)}</p><div class="qtd"><button type="button" data-tirar="${id}" aria-label="${t("Tirar um")} ${x.nome}"><svg aria-hidden="true"><use href="#i-menos"/></svg></button><output>${q}</output><button type="button" data-somar="${id}" aria-label="${t("Mais um")} ${x.nome}"${q >= MAX ? " disabled" : ""}><svg aria-hidden="true"><use href="#i-mais"/></svg></button></div></li>`; }).join("") || `<li class="vazio">${t("Ainda não escolheu nenhuma peça. Feche e veja as que estão disponíveis.")}</li>`;
   $("#saco-total").textContent = euro(lista.reduce((s, [id, q]) => s + PECAS[id].preco * q, 0));
   $$("[data-por]").forEach((b) => b.classList.toggle("ja", b.dataset.por in itens));
 };
-const por = (id, n = 1) => { itens[id] = Math.min(MAX, (itens[id] || 0) + n); pintarSaco(); avisar(`${PECAS[id].nome} está no carrinho`); };
+const por = (id, n = 1) => { itens[id] = Math.min(MAX, (itens[id] || 0) + n); pintarSaco(); avisar(t("{nome} está no carrinho", { nome: PECAS[id].nome })); };
 const abrirPagamento = criarPagamento({ PECAS, reduzido, celular, esvaziar: () => { itens = {}; pintarSaco(); } });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-abrir],[data-por],[data-tirar],[data-somar],[data-saco],[data-fechar],[data-qtd],[data-pagar]");
@@ -175,15 +186,15 @@ pintarSaco();
 const form = $("#form-montar");
 const NOMES = { base: { branca: "brancas", azul: "azuis", verde: "verdes" }, pedra: { quartzo: "quartzo", cristal: "cristal azul", verde: "pedra verde", ametista: "ametista" }, pendente: { cruz: "uma cruz", anjo: "um anjo", dado: "um dado" } };
 const escolha = () => Object.fromEntries(new FormData(form)); let ritmo = "5", meu;
-const frase = (c) => `Fio de pérolas ${NOMES.base[c.base]}${c.pedra === "sem" ? "" : `, com ${NOMES.pedra[c.pedra]} a cada ${ritmo} pérolas`}${c.pendente === "sem" ? ", sem pendente" : ` e ${NOMES.pendente[c.pendente]}`}.`;
+const frase = (c) => t("Fio de pérolas {base}", { base: t(NOMES.base[c.base]) }) + (c.pedra === "sem" ? "" : t(", com {pedra} a cada {n} pérolas", { pedra: t(NOMES.pedra[c.pedra]), n: ritmo })) + (c.pendente === "sem" ? t(", sem pendente") : " " + t("e {pendente}", { pendente: t(NOMES.pendente[c.pendente]) })) + ".";
 const atualizar = () => {
   const c = escolha(); ritmo = c.ritmo || ritmo; $("#f-ritmo").disabled = c.pedra === "sem"; $("#frase").textContent = frase(c);
   meu?.mudar({ base: c.base, pedra: c.pedra === "verde" ? "verdepedra" : c.pedra, ritmo: +ritmo, pendente: c.pendente });
 };
 form.addEventListener("change", atualizar); atualizar();
 form.addEventListener("submit", async (e) => {
-  e.preventDefault(); const t = `Olá, Rafael! Montei um fio no site: ${frase(escolha())} Quanto custa e quando fica pronto?`;
-  try { await navigator.clipboard.writeText(t); avisar("Pedido copiado"); } catch { prompt("Copie o seu pedido:", t); }
+  e.preventDefault(); const texto = t("Olá, Rafael! Montei um fio no site: {frase} Quanto custa e quando fica pronto?", { frase: frase(escolha()) });
+  try { await navigator.clipboard.writeText(texto); avisar(t("Pedido copiado")); } catch { prompt(t("Copie o seu pedido:"), texto); }
 });
 if (suporta3D) new IntersectionObserver((es, ob) => {
   if (!es.some((x) => x.isIntersecting)) return; ob.disconnect();

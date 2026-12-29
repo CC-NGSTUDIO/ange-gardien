@@ -7,7 +7,7 @@ window.COOKIES = {
   {
    "nome": "Ange Gardien (proposta) (este site)",
    "categoria": "essenciais",
-   "papel": "Guarda no seu navegador (armazenamento local) só a sua resposta a este aviso, para ele não voltar a cada visita. Também guarda as peças que você pôs no saco enquanto a aba estiver aberta (armazenamento da sessão), apagadas quando você fecha a aba."
+   "papel": "Guarda no seu navegador só a sua resposta a este aviso e o idioma escolhido, para não perguntar a cada visita. Também guarda as peças do carrinho enquanto a aba estiver aberta. O idioma inicial vem do fuso horário do aparelho; nada é enviado."
   }
  ]
 };

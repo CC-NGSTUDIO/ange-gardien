@@ -1,7 +1,7 @@
-/* Pagamento de demonstração: o cupão desfaz-se em pérolas até ao total e a máquina imprime um recibo que se rasga. Nada é cobrado nem enviado. */
+/* Pagamento de demonstração: o cupão desfaz-se em pérolas, que o refazem em pequeno ao lado do total, e a máquina imprime um recibo que se rasga. Nada é cobrado nem enviado. */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const criarPagamento = ({ PECAS, reduzido, celular, esvaziar }) => {
-  const dlg = $("#pagar"), maq = $(".pg-maq"), recibo = $("#recibo"), saida = $(".pg-saida"), cupao = $("#cupao"), aplicado = $("#cupao-ok"), btn = $("#pg-btn"), cheio = $("#pg-cheio"), FAIXA = 54, total = $("#pg-total"), tela = $("#pg-po"), c = tela.getContext("2d");
+  const dlg = $("#pagar"), maq = $(".pg-maq"), recibo = $("#recibo"), saida = $(".pg-saida"), cupao = $("#cupao"), aplicado = $("#cupao-ok"), btn = $("#pg-btn"), cheio = $("#pg-cheio"), FAIXA = 54, total = $("#pg-total"), mini = $("#pg-mini"), tela = $("#pg-po"), c = tela.getContext("2d");
   const CUPAO = { nome: "ANJO10", taxa: 0.1 }; // exemplo: trocar pelos cupões reais da loja
   const eur = (v) => v.toLocaleString(t.local, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €", espera = (ms) => new Promise((r) => setTimeout(r, reduzido ? 0 : ms)), suave = (t) => t * t * (3 - 2 * t);
   let linhas = [], doCarrinho = false, desconto = 0, estado = "", vez = 0, mostrado = 0, preso = null;
@@ -9,7 +9,7 @@ export const criarPagamento = ({ PECAS, reduzido, celular, esvaziar }) => {
   const mudar = (e, texto) => { estado = maq.dataset.estado = e; $$("span", btn).forEach((x) => (x.textContent = texto)); btn.disabled = e === "processa" || e === "imprime"; };
   const contar = (ate) => { const de = mostrado, v = vez, t0 = performance.now(); if (reduzido) { mostrado = ate; total.textContent = eur(ate); return; }
     const passo = (t) => { if (v !== vez) return; const k = Math.min(1, (t - t0) / 650); mostrado = de + (ate - de) * suave(k); total.textContent = eur(mostrado); if (k < 1) requestAnimationFrame(passo); }; requestAnimationFrame(passo); };
-  const pintarCupao = () => { cupao.hidden = !!desconto; aplicado.hidden = !desconto; $("#pg-poupa").textContent = desconto ? t("Poupa {v}", { v: eur(desconto) }) : ""; if (desconto) $("#cupao-txt").textContent = t("10% de desconto, menos {v}", { v: eur(desconto) }); };
+  const pintarCupao = () => { cupao.hidden = !!desconto; aplicado.hidden = mini.hidden = !desconto; $("#pg-poupa").textContent = desconto ? t("Poupa {v}", { v: eur(desconto) }) : ""; if (desconto) $("#cupao-txt").textContent = t("10% de desconto, menos {v}", { v: eur(desconto) }); };
 
   const abrirPagamento = (lista, carrinho, metodo) => {
     vez++; linhas = lista; doCarrinho = carrinho; desconto = 0; mostrado = soma(); total.textContent = eur(mostrado); cupao.style.clipPath = ""; cupao.disabled = false; pintarCupao(); dizer("");
@@ -17,17 +17,17 @@ export const criarPagamento = ({ PECAS, reduzido, celular, esvaziar }) => {
     [recibo, cheio].forEach((e) => e.getAnimations().forEach((a) => a.cancel())); recibo.style.cssText = ""; saida.className = "pg-saida"; mudar("inicio", t("Pagar")); dlg.showModal();
   };
 
-  /* cupão → pérolas → total */
+  /* cupão → pérolas → cupão pequeno ao lado do total */
   const po = (de, ate, v) => new Promise((fim) => {
     const r = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, N = celular() ? 360 : 620, cores = ["#fff", "#F4F1F0", "#d9c9ff", "#c8f0ea", "#ffd3e6", "#B4C840"], t0 = performance.now(), DUR = 1750;
-    tela.width = W * r; tela.height = H * r; const x1 = ate.left + ate.width / 2, y1 = ate.top + ate.height / 2, lado = x1 > W / 2 ? -1 : 1;
-    const g = Array.from({ length: N }, (_, i) => { const u = Math.random(), x = de.left + u * de.width, y = de.top + Math.random() * de.height; return { x, y, ini: u * 420 + Math.random() * 90, dur: 900 + Math.random() * 280, dx: (Math.random() - 0.5) * 46, dy: (Math.random() - 0.7) * 40, larg: (Math.random() - 0.5) * 26, raio: i % 14 ? 0.6 + Math.random() * 1.1 : 2.6 + Math.random() * 1.8, cor: cores[i % cores.length] }; });
+    tela.width = W * r; tela.height = H * r; const lado = ate.left + ate.width / 2 > W / 2 ? -1 : 1;
+    const g = Array.from({ length: N }, (_, i) => { const u = Math.random(), x = de.left + u * de.width, y = de.top + Math.random() * de.height; return { x, y, x1: ate.left + u * ate.width, y1: ate.top + Math.random() * ate.height, ini: u * 420 + Math.random() * 90, dur: 900 + Math.random() * 280, dx: (Math.random() - 0.5) * 46, dy: (Math.random() - 0.7) * 40, larg: (Math.random() - 0.5) * 26, raio: i % 14 ? 0.6 + Math.random() * 1.1 : 2.6 + Math.random() * 1.8, cor: cores[i % cores.length] }; });
     const passo = (t) => {
       const s = t - t0; if (v !== vez || s > DUR) { c.clearRect(0, 0, tela.width, tela.height); return fim(); }
       c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, W, H); cupao.style.clipPath = `inset(-4px 0 -4px ${Math.min(100, (s / 460) * 100)}%)`;
       for (const q of g) {
         const k = (s - q.ini) / q.dur; if (k <= 0 || k >= 1) continue;
-        const a = Math.min(1, k / 0.3), e = suave(Math.max(0, (k - 0.16) / 0.84)), m = 1 - e, sx = q.x + q.dx * a, sy = q.y + q.dy * a, cx = (sx + x1) / 2 + lado * Math.min(170, W * 0.36), cy = sy + (y1 - sy) * 0.55;
+        const a = Math.min(1, k / 0.3), e = suave(Math.max(0, (k - 0.16) / 0.84)), m = 1 - e, sx = q.x + q.dx * a, sy = q.y + q.dy * a, { x1, y1 } = q, cx = (sx + x1) / 2 + lado * Math.min(170, W * 0.36), cy = sy + (y1 - sy) * 0.55;
         const x = m * m * sx + 2 * m * e * cx + e * e * x1 + q.larg * m, y = m * m * sy + 2 * m * e * cy + e * e * y1 + q.larg * m * 0.5;
         c.globalAlpha = Math.min(1, k * 8, (1 - k) * 7); c.fillStyle = q.cor; c.beginPath(); c.arc(x, y, q.raio, 0, 7); c.fill();
         if (q.raio > 2.5) { c.fillStyle = "#fff"; c.beginPath(); c.arc(x - q.raio * 0.3, y - q.raio * 0.3, q.raio * 0.35, 0, 7); c.fill(); }
@@ -37,7 +37,9 @@ export const criarPagamento = ({ PECAS, reduzido, celular, esvaziar }) => {
   });
   cupao.addEventListener("click", async () => {
     if (estado !== "inicio" || cupao.disabled) return; const v = vez; cupao.disabled = btn.disabled = true;
-    if (!reduzido) await po(cupao.getBoundingClientRect(), total.getBoundingClientRect(), v); if (v !== vez) return;
+    mini.hidden = false;
+    if (!reduzido) { total.animate([{ translate: `${-mini.offsetWidth - 10}px 0` }, { translate: "0 0" }], { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" }); mini.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], { delay: 950, duration: 650, fill: "backwards" }); await po(cupao.getBoundingClientRect(), mini.getBoundingClientRect(), v); if (v === vez) mini.animate([{ scale: 1 }, { scale: 1.14 }, { scale: 1 }], 320); }
+    if (v !== vez) return;
     desconto = Math.round(soma() * CUPAO.taxa * 100) / 100; btn.disabled = false; pintarCupao(); contar(aPagar()); dizer(t("Cupão {nome} aplicado. Total: {v}", { nome: CUPAO.nome, v: eur(aPagar()) })); $("#cupao-tirar").focus({ preventScroll: true });
   });
   $("#cupao-tirar").addEventListener("click", () => { if (estado !== "inicio") return; desconto = 0; cupao.style.clipPath = ""; cupao.disabled = false; pintarCupao(); contar(aPagar()); dizer(t("Cupão retirado")); cupao.focus({ preventScroll: true }); });

@@ -1,4 +1,4 @@
-import { criarPagamento } from "./pagamento.js?v=3";
+import { criarPagamento } from "./pagamento.js?v=4";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const PECAS = Object.fromEntries(window.PECAS.map((p) => [p.id, { ...p, desc: t(p.desc), det: t(p.det), medida: t(p.medida) }]));
 const TIPO = { colares: t("Colar"), aneis: t("Anel"), pulseiras: t("Pulseira"), correntes: t("Corrente") };

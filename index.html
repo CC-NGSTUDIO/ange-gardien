@@ -15,11 +15,11 @@
 <meta property="og:image" content="https://ngstudio.cc/ange-gardien/assets/marca/partilha.jpg">
 <link rel="icon" href="assets/marca/icone.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fontes/titulo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=30">
+<link rel="stylesheet" href="estilo.css?v=31">
 <script src="idiomas.js?v=2"></script>
 <script src="pecas.js?v=2" defer></script>
-<script src="app.js?v=16" type="module"></script>
-<link rel="modulepreload" href="pagamento.js?v=3">
+<script src="app.js?v=17" type="module"></script>
+<link rel="modulepreload" href="pagamento.js?v=4">
 <!-- cookies:inicio --><link rel="stylesheet" href="cookies.css?v=2"><style>:root{--ck-fundo:#F4F1F0;--ck-texto:#17131B;--ck-suave:#544D5A;--ck-acento:#560E1F;--ck-acento-texto:#fff;--ck-linha:rgb(23 19 27 / .16);--ck-raio:28px;--ck-titulo:Titulo, "Times New Roman", serif;--ck-fonte:Texto, "Segoe UI", system-ui, sans-serif}</style><script src="cookies-config.js?v=2" defer></script><script src="cookies.js?v=2" defer></script><!-- cookies:fim -->
 <!-- rolagem:inicio --><script src="rolagem.js?v=1" defer></script><!-- rolagem:fim -->
 </head>
@@ -259,7 +259,7 @@
   <div class="pg-opcoes"><div><div class="pg-cupao"><button class="cupao" type="button" id="cupao"><span><small>Cupão de exemplo</small><b translate="no">ANJO10</b></span><strong>10%</strong></button>
    <div class="cupao-ok" id="cupao-ok" hidden><p><b>ANJO10 aplicado</b><span id="cupao-txt"></span></p><button type="button" id="cupao-tirar" aria-label="Retirar o cupão"><svg aria-hidden="true"><use href="#i-fechar"/></svg></button></div></div>
    <fieldset class="metodos"><legend>Pagar com</legend><label><input type="radio" name="metodo" value="PayPal"><img src="assets/pagamentos/paypal.svg" width="38" height="24" alt=""><span>PayPal</span></label><label><input type="radio" name="metodo" value="MB WAY"><img src="assets/pagamentos/mbway.svg" width="38" height="24" alt=""><span>MB WAY</span></label><label><input type="radio" name="metodo" value="Multibanco"><img src="assets/pagamentos/mb.svg" width="38" height="24" alt=""><span>Multibanco</span></label><label><input type="radio" name="metodo" value="Cartão"><img src="assets/pagamentos/visa.svg" width="38" height="24" alt=""><span>Cartão</span></label></fieldset></div></div>
-  <p class="pg-linha"><span>Total, com envio</span><b id="pg-total"></b></p><p class="pg-poupa" id="pg-poupa"></p>
+  <p class="pg-linha"><span>Total, com envio</span><span class="mini" id="pg-mini" aria-hidden="true" translate="no" hidden><i>ANJO10</i><i>10%</i></span><b id="pg-total"></b></p><p class="pg-poupa" id="pg-poupa"></p>
   <button class="pg-btn" type="button" id="pg-btn"><span>Pagar</span><span class="pg-cheio" id="pg-cheio" aria-hidden="true">Pagar</span></button><p class="miudo" id="pg-aviso" role="status"></p></div></div>
  <canvas class="pg-po" id="pg-po" aria-hidden="true"></canvas>
 </dialog>

@@ -2,17 +2,18 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const criarPagamento = ({ PECAS, reduzido, celular, esvaziar }) => {
   const dlg = $("#pagar"), maq = $(".pg-maq"), recibo = $("#recibo"), saida = $(".pg-saida"), cupao = $("#cupao"), aplicado = $("#cupao-ok"), btn = $("#pg-btn"), cheio = $("#pg-cheio"), FAIXA = 54, total = $("#pg-total"), mini = $("#pg-mini"), tela = $("#pg-po"), c = tela.getContext("2d");
-  const CUPAO = { nome: "ANJO10", taxa: 0.1 }; // exemplo: trocar pelos cupões reais da loja
+  let CUPAO = { nome: "ANJO10", taxa: 10 }; // exemplo; com o servidor do painel, vem o cupão que o cliente escrever
   const eur = (v) => v.toLocaleString(t.local, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €", espera = (ms) => new Promise((r) => setTimeout(r, reduzido ? 0 : ms)), suave = (t) => t * t * (3 - 2 * t);
-  let linhas = [], doCarrinho = false, desconto = 0, estado = "", vez = 0, mostrado = 0, preso = null;
-  const soma = () => linhas.reduce((s, [id, q]) => s + PECAS[id].preco * q, 0), aPagar = () => soma() - desconto, dizer = (t) => ($("#pg-aviso").textContent = t);
+  let linhas = [], doCarrinho = false, desconto = 0, estado = "", vez = 0, mostrado = 0, preso = null, pedido = null;
+  const soma = () => linhas.reduce((s, [id, q]) => s + PECAS[id].preco * q, 0), aPagar = () => soma() - desconto, dizer = (t) => { $("#pg-aviso").textContent = t; if (pedido && t) $("#pg-aviso").insertAdjacentHTML("beforeend", "<br>" + pedido.fim); };
   const mudar = (e, texto) => { estado = maq.dataset.estado = e; $$("span", btn).forEach((x) => (x.textContent = texto)); btn.disabled = e === "processa" || e === "imprime"; };
   const contar = (ate) => { const de = mostrado, v = vez, t0 = performance.now(); if (reduzido) { mostrado = ate; total.textContent = eur(ate); return; }
     const passo = (t) => { if (v !== vez) return; const k = Math.min(1, (t - t0) / 650); mostrado = de + (ate - de) * suave(k); total.textContent = eur(mostrado); if (k < 1) requestAnimationFrame(passo); }; requestAnimationFrame(passo); };
-  const pintarCupao = () => { cupao.hidden = !!desconto; aplicado.hidden = mini.hidden = !desconto; $("#pg-poupa").textContent = desconto ? t("Poupa {v}", { v: eur(desconto) }) : ""; if (desconto) $("#cupao-txt").textContent = t("10% de desconto, menos {v}", { v: eur(desconto) }); };
+  const pintarCupao = () => { cupao.hidden = !!desconto || !!window.LOJA; if (window.LOJA) LOJA.campo.hidden = !!desconto; aplicado.hidden = mini.hidden = !desconto; $("#pg-poupa").textContent = desconto ? t("Poupa {v}", { v: eur(desconto) }) : ""; if (desconto) $("#cupao-txt").textContent = t("10% de desconto, menos {v}").replace("10", CUPAO.taxa).replace("{v}", eur(desconto)); };
+  const usarCupao = (c) => { CUPAO = c; $("b", cupao).textContent = mini.children[0].textContent = c.nome; $("strong", cupao).textContent = mini.children[1].textContent = c.taxa + "%"; $("#cupao-ok b").textContent = t("ANJO10 aplicado").replace("ANJO10", c.nome); };
 
   const abrirPagamento = (lista, carrinho, metodo) => {
-    vez++; linhas = lista; doCarrinho = carrinho; desconto = 0; mostrado = soma(); total.textContent = eur(mostrado); cupao.style.clipPath = ""; cupao.disabled = false; pintarCupao(); dizer("");
+    vez++; pedido = null; linhas = lista; doCarrinho = carrinho; desconto = 0; mostrado = soma(); total.textContent = eur(mostrado); cupao.style.clipPath = ""; cupao.disabled = false; pintarCupao(); dizer("");
     $(`[name=metodo][value="${metodo}"]`).checked = true; const n = lista.reduce((s, [, q]) => s + q, 0); $("#pg-n").textContent = n === 1 ? t("1 peça") : t("{n} peças", { n });
     [recibo, cheio].forEach((e) => e.getAnimations().forEach((a) => a.cancel())); recibo.style.cssText = ""; saida.className = "pg-saida"; mudar("inicio", t("Pagar")); dlg.showModal();
   };
@@ -40,9 +41,10 @@ export const criarPagamento = ({ PECAS, reduzido, celular, esvaziar }) => {
     mini.hidden = false;
     if (!reduzido) { total.animate([{ translate: `${-mini.offsetWidth - 10}px 0` }, { translate: "0 0" }], { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" }); mini.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], { delay: 950, duration: 650, fill: "backwards" }); await po(cupao.getBoundingClientRect(), mini.getBoundingClientRect(), v); if (v === vez) mini.animate([{ scale: 1 }, { scale: 1.14 }, { scale: 1 }], 320); }
     if (v !== vez) return;
-    desconto = Math.round(soma() * CUPAO.taxa * 100) / 100; btn.disabled = false; pintarCupao(); contar(aPagar()); dizer(t("Cupão {nome} aplicado. Total: {v}", { nome: CUPAO.nome, v: eur(aPagar()) })); $("#cupao-tirar").focus({ preventScroll: true });
+    desconto = Math.round(Math.round(soma() * 100) * CUPAO.taxa / 100) / 100; btn.disabled = false; pintarCupao(); contar(aPagar()); dizer(t("Cupão {nome} aplicado. Total: {v}", { nome: CUPAO.nome, v: eur(aPagar()) })); $("#cupao-tirar").focus({ preventScroll: true });
   });
-  $("#cupao-tirar").addEventListener("click", () => { if (estado !== "inicio") return; desconto = 0; cupao.style.clipPath = ""; cupao.disabled = false; pintarCupao(); contar(aPagar()); dizer(t("Cupão retirado")); cupao.focus({ preventScroll: true }); });
+  if (window.LOJA) LOJA.ligarCupao(cupao, (c) => { if (estado !== "inicio" || desconto || !dlg.open) return; usarCupao(c); LOJA.campo.hidden = true; cupao.hidden = false; cupao.click(); });
+  $("#cupao-tirar").addEventListener("click", () => { if (estado !== "inicio") return; desconto = 0; cupao.style.clipPath = ""; cupao.disabled = false; pintarCupao(); contar(aPagar()); dizer(t("Cupão retirado")); (window.LOJA ? $("input", LOJA.campo) : cupao).focus({ preventScroll: true }); });
 
   /* fotografia impressa em pontos, como no papel térmico */
   const imprimirFoto = (id) => new Promise((ok) => { const im = new Image(), t = $("#recibo-foto"), x = t.getContext("2d", { willReadFrequently: true }), W = t.width, H = t.height, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -61,12 +63,14 @@ export const criarPagamento = ({ PECAS, reduzido, celular, esvaziar }) => {
   };
   const linha = (a, b) => `<li><span>${a}</span><span>${b}</span></li>`;
   const pagar = async () => {
-    const v = vez, metodo = $("[name=metodo]:checked").value; mudar("processa", t("A processar pagamento")); dizer("");
+    const v = vez, metodo = $("[name=metodo]:checked").value;
+    pedido = null; if (window.LOJA) { pedido = await LOJA(linhas, desconto ? CUPAO.nome : "", metodo, Math.round(aPagar() * 100)); if (pedido && doCarrinho) esvaziar(); if (!pedido || v !== vez) return; } // com o servidor do painel ligado, o pedido fica registado de verdade
+    mudar("processa", t("A processar pagamento")); dizer("");
     $("#recibo-data").textContent = new Intl.DateTimeFormat(t.local, { dateStyle: "short", timeStyle: "short" }).format(new Date());
     $("#recibo-itens").innerHTML = linhas.map(([id, q]) => linha(`${q} × ${PECAS[id].nome}`, eur(PECAS[id].preco * q))).join("");
     $("#recibo-soma").innerHTML = (desconto ? linha(t("Cupão {nome}", { nome: CUPAO.nome }), `−${eur(desconto)}`) : "") + linha(t("Envio"), t("Grátis")) + linha(t("Pago com"), t(metodo)); $("#recibo-total").textContent = eur(aPagar());
     await Promise.all([imprimirFoto(linhas[0][0]), reduzido ? 0 : cristalizar(2600)]); if (v !== vez) return;
-    mudar("imprime", t("Pagamento aceite")); saida.classList.add("on"); await espera(430); if (v !== vez) return;
+    mudar("imprime", t(pedido ? "Pedido recebido" : "Pagamento aceite")); saida.classList.add("on"); await espera(430); if (v !== vez) return;
     // cabe acima da máquina; em ecrãs baixos o topo sai do ecrã, como numa máquina de verdade
     recibo.style.scale = Math.max(0.72, Math.min(1, (maq.getBoundingClientRect().top - 14) / recibo.offsetHeight));
     const T = 2900, puxa = [[0, 100], [0.16, 82], [0.2, 82], [0.42, 55], [0.46, 55], [0.7, 24], [0.74, 24], [1, 0]].map(([offset, y]) => ({ offset, translate: `0 ${y}%` }));

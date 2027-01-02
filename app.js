@@ -1,9 +1,9 @@
-import { criarPagamento } from "./pagamento.js?v=4";
+import { criarPagamento } from "./pagamento.js?v=5";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const PECAS = Object.fromEntries(window.PECAS.map((p) => [p.id, { ...p, desc: t(p.desc), det: t(p.det), medida: t(p.medida) }]));
 const TIPO = { colares: t("Colar"), aneis: t("Anel"), pulseiras: t("Pulseira"), correntes: t("Corrente") };
 const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches, celular = () => innerWidth < 761 || innerHeight > innerWidth, deitado = () => innerHeight <= 500 && innerWidth > innerHeight;
-const euro = (v) => `${v.toLocaleString(t.local)} €`;
+const euro = (v) => `${v.toLocaleString(t.local, { minimumFractionDigits: v % 1 ? 2 : 0 })} €`;
 
 /* ── palco ── */
 const palco = $(".palco"), fixo = $(".palco-fixo");
@@ -110,7 +110,11 @@ setInterval(() => { if (tocar && avalVista && !document.hidden && performance.no
 /* ── ficha com lente: só amplia depois do clique; o rato move, outro clique desliga ── */
 const ficha = $("#ficha"), lupa = $("#lupa"), img = $("#ficha-img"), lente = $(".lente"), amp = $("#ampliacao"), ZOOM = 2.6;
 let atual, pos = [0.5, 0.5];
+lupa.insertAdjacentHTML("afterend", `<video class="ficha-video" id="ficha-video" controls loop playsinline hidden aria-label="${t("Vídeo da peça")}"></video>`); const filme = $("#ficha-video"); filme.muted = true;
+ficha.addEventListener("close", () => filme.pause());
 const foto = (i) => {
+  const v = i === atual.fotos; filme.pause(); filme.hidden = !v; lupa.hidden = v; // o vídeo, quando há, é a última miniatura
+  if (v) { filme.src = `assets/video/${atual.id}-${atual.video}.mp4`; filme.play().catch(() => {}); $$("#minis button").forEach((b, j) => b.setAttribute("aria-pressed", j === i)); return perto(false); }
   const u = `assets/zoom/${atual.id}-${i}.webp`; img.src = u; img.alt = `${atual.desc} ${t("Foto {n} de {total}.", { n: i + 1, total: atual.fotos })}`; amp.style.backgroundImage = `url(${u})`;
   $$("#minis button").forEach((b, j) => b.setAttribute("aria-pressed", j === i)); perto(false);
 };
@@ -118,7 +122,7 @@ const abrirFicha = (id) => {
   atual = PECAS[id]; $("#ficha-nome").textContent = atual.nome; $("#ficha-desc").textContent = atual.det; $("#ficha-medida").textContent = atual.medida; $("#ficha-medida").hidden = !atual.medida;
   $("#ficha-preco").textContent = atual.disp ? euro(atual.preco) : `${t("Esgotado")} (${euro(atual.preco)})`; $("#compra").hidden = !atual.disp; $("#qtd").value = 1;
  
-  $("#minis").innerHTML = Array.from({ length: atual.fotos }, (_, i) => `<button type="button" aria-label="${t("Foto {n}", { n: i + 1 })}"><img src="assets/pecas/${id}-${i}.webp" width="62" height="78" alt=""></button>`).join(""); $("#minis").hidden = atual.fotos < 2;
+  $("#minis").innerHTML = Array.from({ length: atual.fotos }, (_, i) => `<button type="button" aria-label="${t("Foto {n}", { n: i + 1 })}"><img src="assets/pecas/${id}-${i}.webp" width="62" height="78" alt=""></button>`).join("") + (atual.video ? `<button type="button" class="mini-video" aria-label="${t("Ver o vídeo")}"><img src="assets/pecas/${id}-0.webp" width="62" height="78" alt=""></button>` : ""); $("#minis").hidden = atual.fotos < 2 && !atual.video;
   $(".lupa-dica span").textContent = matchMedia("(hover: hover)").matches ? t("Clique para ampliar") : t("Toque para ampliar");
   foto(0); ficha.showModal(); ficha.scrollTop = 0;
 };
